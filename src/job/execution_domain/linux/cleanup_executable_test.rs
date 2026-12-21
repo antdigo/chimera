@@ -24,8 +24,9 @@ fn executable_metadata_rejects_service_ownership() {
 
 #[test]
 fn pinned_root_owned_elf_executes_with_cloexec() {
-    let executable =
-        VerifiedExecutable::open(std::path::Path::new("/usr/bin/true"), false).unwrap();
+    // Ubuntu 26.04 ships /usr/bin/true as a symlink. Pin the actual ELF.
+    let path = std::fs::canonicalize("/usr/bin/true").unwrap();
+    let executable = VerifiedExecutable::open(&path, false).unwrap();
     assert_ne!(
         unsafe { libc::fcntl(executable.fd.as_raw_fd(), libc::F_GETFD) } & libc::FD_CLOEXEC,
         0
