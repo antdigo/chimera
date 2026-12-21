@@ -4,6 +4,7 @@ use std::os::unix::process::ExitStatusExt;
 
 use tempfile::TempDir;
 
+use super::super::{ExecutionDomainError, FailureCategory};
 use super::cleanup::IdMapSpec;
 use super::cleanup::{
     CleanupRootKind, CleanupWorkerConfig, MappedCleanupAuthority, MappedIdRange, PinnedCleanupRoot,
@@ -12,25 +13,25 @@ use super::cleanup::{
 
 #[test]
 fn cleanup_worker_constructor_rejects_symlink_and_non_setuid_helpers() {
+    let executable = std::fs::canonicalize("/usr/bin/true").unwrap();
     let temporary = TempDir::new().unwrap();
     let alias = temporary.path().join("executable");
-    symlink("/usr/bin/true", &alias).unwrap();
-    assert!(
-        CleanupWorkerConfig::verified(
-            &alias,
-            std::path::Path::new("/usr/bin/true"),
-            std::path::Path::new("/usr/bin/true"),
-        )
-        .is_err()
-    );
-    assert!(
-        CleanupWorkerConfig::verified(
-            std::path::Path::new("/usr/bin/true"),
-            std::path::Path::new("/usr/bin/true"),
-            std::path::Path::new("/usr/bin/true"),
-        )
-        .is_err()
-    );
+    symlink(&executable, &alias).unwrap();
+
+    assert!(matches!(
+        CleanupWorkerConfig::verified(&alias, &executable, &executable),
+        Err(ExecutionDomainError::Backend {
+            category: FailureCategory::InvalidInput,
+            ..
+        })
+    ));
+    assert!(matches!(
+        CleanupWorkerConfig::verified(&executable, &executable, &executable),
+        Err(ExecutionDomainError::Backend {
+            category: FailureCategory::IdentityMismatch,
+            ..
+        })
+    ));
 }
 
 #[test]
