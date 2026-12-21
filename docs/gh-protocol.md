@@ -52,7 +52,7 @@ manifest's variables. If present, use Twirp. If absent, fall back to VSS.
 | **OAuth token** | JWT exchange with stored RSA key | Runner-level ops (session, polling, acquire) |
 | **Job access token** | Embedded in job manifest | Job-level ops (logs, timeline, completion) |
 
-**Runner version**: The runner reports itself as `2.337.0` (constant `RUNNER_VERSION`).
+**Runner version**: The runner reports itself as `2.339.1` (constant `RUNNER_VERSION`).
 GitHub enforces a rolling deprecation: a self-hosted runner stops receiving
 jobs once a release newer than its version is more than 30 days old, so the
 constant must name a current actions/runner release — the `runner-version` CI
@@ -75,7 +75,7 @@ Exchange the registration token for a temporary tenant credential.
 ```
 POST https://api.github.com/actions/runner-registration
 Authorization: RemoteAuth {registration_token}
-User-Agent: chimera/2.337.0
+User-Agent: chimera/2.339.1
 Content-Type: application/json
 
 {
@@ -112,7 +112,7 @@ Content-Type: application/json
   "url": "https://github.com/{owner}/{repo}",
   "group_id": 1,
   "name": "chimera-0",
-  "version": "2.337.0",
+  "version": "2.339.1",
   "updates_disabled": true,
   "ephemeral": false,
   "labels": [
@@ -152,7 +152,7 @@ Content-Type: application/json
 
 {
   "name": "chimera-0",
-  "version": "2.337.0",
+  "version": "2.339.1",
   "osDescription": "Linux X64",
   "enabled": true,
   "status": 0,
@@ -320,7 +320,7 @@ Timeout: 30s
   "agent": {
     "id": 12345,
     "name": "chimera-0",
-    "version": "2.337.0",
+    "version": "2.339.1",
     "osDescription": "linux aarch64",
     "ephemeral": false,
     "status": 0
@@ -371,7 +371,7 @@ The runner uses **long polling** to wait for jobs from the broker.
 GET {broker_url}/message
     ?sessionId={session_id}
     &status={Online|Busy}
-    &runnerVersion=2.337.0
+    &runnerVersion=2.339.1
     &os=Linux
     &architecture=X64
     &disableUpdate=true
@@ -381,7 +381,7 @@ Timeout: 60s (client-side)
 ```
 
 **Note**: The `runnerVersion` query parameter is the runner package version
-(`2.337.0`), the same string sent in the session-creation body. The `os` and
+(`2.339.1`), the same string sent in the session-creation body. The `os` and
 `architecture` parameters use the official runner's `VarUtil` spellings
 (`Linux`/`macOS`/`Windows`, `X86`/`X64`/`ARM`/`ARM64`).
 
@@ -463,7 +463,7 @@ After receiving a `RunnerJobRequest`, acknowledge it to prevent redelivery:
 POST {broker_url}/acknowledge
     ?sessionId={session_id}
     &status=Online
-    &runnerVersion=2.337.0
+    &runnerVersion=2.339.1
     &os=Linux
     &architecture=X64
 Authorization: Bearer {oauth_token}
@@ -1579,7 +1579,7 @@ based on its own cancellation tracking.
 
 ### Version numbers matter
 
-- `RUNNER_VERSION` (`2.337.0`) is the single version string used in
+- `RUNNER_VERSION` (`2.339.1`) is the single version string used in
   session/registration bodies **and** the `runnerVersion` query parameter on
   poll/acknowledge requests.
 - There is no separate broker protocol version. Sending an invented version
